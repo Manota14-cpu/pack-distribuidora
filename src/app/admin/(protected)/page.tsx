@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Mail, ShoppingBag, Trash2, Users } from "lucide-react";
+import { ArrowRight, ImagePlus, Mail, ShoppingBag, Trash2, Users } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { buscarRestos } from "@/lib/limpieza-base";
 
@@ -20,8 +20,8 @@ export default async function AdminDashboard() {
       <div className="rounded-2xl bg-[var(--green-primary)] p-8 text-white">
         <h1 className="font-display text-2xl font-bold">Panel de administración</h1>
         <p className="text-white/80 text-sm mt-1">
-          Los productos, el stock, los pedidos y los cobros se manejan en Visual App. Acá quedan los
-          contactos que llegan por la web.
+          Los productos, el stock, los pedidos y los cobros se manejan en Visual App. Desde acá podés
+          cargarles fotos y ver los contactos que llegan por la web.
         </p>
       </div>
 
@@ -53,6 +53,15 @@ export default async function AdminDashboard() {
 
       <div className="rounded-2xl border border-[var(--gray)] bg-white p-6 flex flex-col gap-3">
         <h2 className="font-display text-lg font-bold">Accesos rápidos</h2>
+        <Link
+          href="/admin/fotos"
+          className="flex items-center justify-between rounded-xl border border-[var(--gray)] px-5 py-4 text-sm font-semibold hover:border-[var(--green-primary)] hover:text-[var(--green-primary)] transition-colors"
+        >
+          <span className="flex items-center gap-3">
+            <ImagePlus size={18} className="text-[var(--green-primary)]" /> Cargar fotos a los productos
+          </span>
+          <ArrowRight size={16} />
+        </Link>
         <Link
           href="/productos"
           target="_blank"
