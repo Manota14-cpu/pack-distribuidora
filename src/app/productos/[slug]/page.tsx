@@ -61,7 +61,7 @@ export default async function ProductoPage({ params }: Props) {
   const conFoto = producto.imagenes.length > 0;
   const caracteristicas = [
     ...(categoria ? [{ etiqueta: "Categoría", valor: categoria.nombre }] : []),
-    ...datosDelNombre(producto.nombre, producto.categoria),
+    ...datosDelNombre(producto.nombreOriginal, producto.categoria),
     { etiqueta: "Se vende", valor: producto.porPeso ? `por peso (precio ${precioPor(producto)})` : "por unidad" },
     { etiqueta: "Código", valor: producto.id.slice(0, 8).toUpperCase() },
   ];

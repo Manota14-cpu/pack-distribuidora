@@ -1,16 +1,7 @@
 import type { Metadata } from "next";
+import PageHeader from "@/components/PageHeader";
 import Link from "next/link";
-import {
-  CreditCard,
-  FileText,
-  ShoppingCart,
-  Truck,
-  RotateCcw,
-  HelpCircle,
-  MessageCircle,
-  MapPin,
-  Clock,
-} from "lucide-react";
+import { CreditCard, FileText, ShoppingCart, Truck, RotateCcw, HelpCircle, MessageCircle, MapPin, Clock, ShoppingBag } from "lucide-react";
 import {
   FACTURACION,
   FAQ_ITEMS,
@@ -70,19 +61,13 @@ export default function InfoCompraPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
+      <PageHeader
+        icono={ShoppingBag}
+        etiqueta="Ayuda"
+        titulo="Información de compra"
+        subtitulo="Todo lo que necesitás saber para comprar en Pack Distribuidora: pagos, envíos, facturación, cambios y respuestas a las dudas más comunes."
+      />
       <div className="mx-auto max-w-6xl px-6 py-12">
-      <div className="text-center mb-12">
-        <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--green-primary)]">
-          Ayuda
-        </span>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold mt-3 text-[var(--text)]">
-          Información de compra
-        </h1>
-        <p className="mt-3 text-[var(--text-muted)] max-w-xl mx-auto">
-          Todo lo que necesitás saber para comprar en Pack Distribuidora: pagos, envíos,
-          facturación, cambios y respuestas a las dudas más comunes.
-        </p>
-      </div>
 
       <div className="grid lg:grid-cols-[1fr_320px] gap-10">
         {/* Contenido */}

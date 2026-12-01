@@ -42,7 +42,9 @@ export default function BuscadorHeader({ variante }: { variante: "desktop" | "mo
   const sugerencias = useMemo(() => {
     const palabras = sinTildes(q).split(/\s+/).filter(Boolean);
     if (!palabras.length) return [];
-    return lista.filter((p) => palabras.every((w) => sinTildes(p.nombre).includes(w))).slice(0, 6);
+    return lista
+      .filter((p) => palabras.every((w) => sinTildes(`${p.nombre} ${p.nombreOriginal}`).includes(w)))
+      .slice(0, 6);
   }, [q, lista]);
 
   function cargar() {

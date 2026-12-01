@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { MessageCircle, Mail, MapPin, Camera } from "lucide-react";
+import { Mail, MapPin, Clock } from "lucide-react";
+import { InstagramIcon, WhatsAppIcon } from "./iconos/Marcas";
 import { HELP_LINKS, MAPS_URL, STORE_INFO } from "@/lib/content";
 import { CATEGORIAS } from "@/lib/catalogo";
 import Logo from "./Logo";
@@ -15,13 +16,22 @@ export default function Footer() {
           </p>
           <div className="mt-5 flex items-center gap-3">
             <a
-              href="https://instagram.com/packdistribuidora.raf"
+              href={STORE_INFO.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Instagram"
+              aria-label={`Instagram ${STORE_INFO.instagramDisplay}`}
               className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white hover:text-[var(--green-primary)] hover:scale-105 transition-all"
             >
-              <Camera size={18} />
+              <InstagramIcon className="h-5 w-5" />
+            </a>
+            <a
+              href={STORE_INFO.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white hover:text-[var(--green-primary)] hover:scale-105 transition-all"
+            >
+              <WhatsAppIcon className="h-5 w-5" />
             </a>
           </div>
         </div>
@@ -67,14 +77,14 @@ export default function Footer() {
           <h4 className="text-sm font-semibold mb-4 text-white">Contacto</h4>
           <ul className="flex flex-col gap-3 text-sm text-white/80">
             <li className="flex items-center gap-2">
-              <MessageCircle size={15} className="text-white/70 shrink-0" />
+              <WhatsAppIcon className="h-[15px] w-[15px] text-white/70 shrink-0" />
               <a
                 href={STORE_INFO.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-white transition-colors"
               >
-                WhatsApp
+                {STORE_INFO.whatsappDisplay}
               </a>
             </li>
             <li className="flex items-center gap-2">
@@ -90,6 +100,14 @@ export default function Footer() {
                 <br />
                 {STORE_INFO.location}
               </a>
+            </li>
+            <li className="flex items-start gap-2">
+              <Clock size={15} className="text-white/70 shrink-0 mt-0.5" />
+              <span className="flex flex-col gap-0.5 text-xs leading-relaxed">
+                <span>{STORE_INFO.hours.weekdays}</span>
+                <span>{STORE_INFO.hours.saturday}</span>
+                <span>{STORE_INFO.hours.sunday}</span>
+              </span>
             </li>
           </ul>
         </div>

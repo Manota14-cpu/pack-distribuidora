@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Truck, Package, Star, Clock, ShieldCheck } from "lucide-react";
+import { Truck, Package, Store, Clock, ShieldCheck } from "lucide-react";
 
 const MESSAGES = [
   { icon: Truck, text: "Envíos a todo el país" },
   { icon: Package, text: "Atención mayorista y minorista" },
-  { icon: Star, text: "+1000 clientes satisfechos" },
+  { icon: Store, text: "Retiro sin cargo en Dopazo 99, Rafaela" },
   { icon: Clock, text: "Despacho en 24/48 hs" },
   { icon: ShieldCheck, text: "Compra 100% segura" },
 ];

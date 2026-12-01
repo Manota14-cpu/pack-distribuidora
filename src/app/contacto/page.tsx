@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import PageHeader from "@/components/PageHeader";
 import { Mail, MessageCircle, MapPin, Phone, Send, CheckCircle2 } from "lucide-react";
 import { STORE_INFO, MAPS_URL } from "@/lib/content";
 
@@ -65,16 +66,14 @@ export default function ContactoPage() {
   };
 
   return (
+    <>
+    <PageHeader
+      icono={MessageCircle}
+      etiqueta="Contacto"
+      titulo="Contactanos"
+      subtitulo="¿Tenés una consulta, querés hacer un pedido o necesitás información? Respondemos a la brevedad."
+    />
     <div className="mx-auto max-w-6xl px-6 py-12">
-      <div className="text-center mb-12">
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[var(--text)]">
-          Contactanos
-        </h1>
-        <p className="mt-3 text-[var(--text-muted)] max-w-xl mx-auto">
-          ¿Tenés una consulta, querés hacer un pedido o necesitás información?
-          Respondemos a la brevedad.
-        </p>
-      </div>
 
       <div className="grid lg:grid-cols-[1fr_360px] gap-10">
         {/* Formulario */}
@@ -284,5 +283,6 @@ export default function ContactoPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

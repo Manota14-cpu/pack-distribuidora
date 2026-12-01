@@ -26,6 +26,9 @@ export default function ProductoCard({ producto, priority = false }: { producto:
         />
       </Link>
 
+      {/* Sin stock o últimas unidades: sobre la foto, así todas las tarjetas miden lo mismo. */}
+      <StockEtiqueta producto={producto} compacta className="absolute left-5 top-5 shadow-sm" />
+
       {/* Abrir la ficha en otra pestaña, para comparar sin perder la lista. */}
       <a
         href={href}
@@ -51,8 +54,6 @@ export default function ProductoCard({ producto, priority = false }: { producto:
           <span className="font-display text-xl font-bold tabular-nums tracking-tight">{plata(producto.precio)}</span>
           <span className="text-xs text-[var(--text-muted)]">{precioPor(producto)}</span>
         </div>
-        <StockEtiqueta producto={producto} />
-
         <div className="mt-auto pt-3">
           {sinStock ? (
             <Link

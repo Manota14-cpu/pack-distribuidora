@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { HelpCircle } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
 import { MessageCircle } from "lucide-react";
 import { FAQ_MAYORISTA_ITEMS, STORE_INFO } from "@/lib/content";
 import FaqAccordion from "@/components/FaqAccordion";
@@ -44,19 +46,13 @@ export default function PreguntasFrecuentesPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
+      <PageHeader
+        icono={HelpCircle}
+        etiqueta="Ayuda"
+        titulo="Preguntas frecuentes"
+        subtitulo="Envíos, plazos de entrega y requisitos para compra mayorista. Si no encontrás lo que buscás, escribinos por WhatsApp."
+      />
       <div className="mx-auto max-w-3xl px-6 py-12">
-        <div className="text-center mb-10">
-          <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--green-primary)]">
-            Ayuda
-          </span>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold mt-3 tracking-tight text-balance text-[var(--text)]">
-            Preguntas frecuentes
-          </h1>
-          <p className="mt-3 text-[var(--text-muted)] max-w-xl mx-auto">
-            Envíos, plazos de entrega y requisitos para compra mayorista. Si no encontrás
-            lo que buscás, escribinos por WhatsApp.
-          </p>
-        </div>
 
         <FaqAccordion items={FAQ_MAYORISTA_ITEMS} />
 

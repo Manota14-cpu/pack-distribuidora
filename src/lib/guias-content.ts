@@ -69,7 +69,7 @@ export const GUIAS: Guia[] = [
       {
         heading: "Usá nuestra calculadora",
         paragraphs: [
-          "Si querés que te armemos las cantidades automáticamente según tu número de invitados, podés usar nuestra calculadora de eventos y agregar todo al carrito de una vez.",
+          "Si querés que te armemos las cantidades automáticamente según tu número de invitados, podés usar nuestra calculadora de eventos: te dice cuántas unidades necesitás de cada cosa y te lleva directo a elegirlas en la tienda.",
         ],
       },
     ],

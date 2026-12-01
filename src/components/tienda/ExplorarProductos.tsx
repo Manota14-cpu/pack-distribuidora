@@ -62,7 +62,8 @@ export default function ExplorarProductos({ catalogo }: { catalogo: Catalogo }) 
     return catalogo.productos.filter((p) => {
       if (soloStock && (!p.disponible || p.stock === 0)) return false;
       if (!palabras.length) return true;
-      const texto = sinTildes(`${p.nombre} ${categoriaPorSlug(p.categoria)?.nombre ?? ""}`);
+      // Se busca en el nombre visible y en el de Visual App ("20x30" encuentra "20 × 30").
+      const texto = sinTildes(`${p.nombre} ${p.nombreOriginal} ${categoriaPorSlug(p.categoria)?.nombre ?? ""}`);
       return palabras.every((w) => texto.includes(w));
     });
   }, [catalogo.productos, q, soloStock]);

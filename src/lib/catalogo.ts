@@ -35,7 +35,10 @@ export interface CatalogoVA {
 export interface Producto {
   id: string;
   slug: string;
+  /** Nombre para mostrar: legible, con tildes (ver nombreVisible). */
   nombre: string;
+  /** Nombre tal como está en Visual App, para buscar y leer medidas. */
+  nombreOriginal: string;
   categoria: string;
   precio: number;
   /** Se vende por peso (o por metro / litro): la cantidad va en gramos. */
@@ -165,7 +168,8 @@ export function normalizarCatalogo(crudo: CatalogoVA): Catalogo {
     productos.push({
       id: p.id,
       slug: slugDeProducto(p),
-      nombre: p.nombre.replace(/\s+/g, " ").trim(),
+      nombre: nombreVisible(p.nombre),
+      nombreOriginal: p.nombre.replace(/\s+/g, " ").trim(),
       categoria: categoriaPara(p),
       precio: p.precio,
       porPeso: Boolean(p.porPeso),
@@ -182,6 +186,96 @@ export function normalizarCatalogo(crudo: CatalogoVA): Catalogo {
     promociones: crudo.promociones ?? [],
     productos,
   };
+}
+
+// ---- Nombre para mostrar ----
+//
+// En Visual App los nombres están en mayúsculas y sin tildes ("BOLSA TIPO
+// RIÑON ENVADEC 25 X 35 X 50U"). Para la web se pasan a un formato legible
+// ("Bolsa Tipo Riñón Envadec 25 × 35 x 50u") sin tocar códigos ni marcas.
+// En Visual App quedan igual.
+
+/** Siglas y códigos sin números que van en mayúsculas. */
+const SIGLAS = new Set(["PP", "PS", "PET", "PVC", "BZ", "LV", "BL", "CBX", "AAA", "SH", "PR", "PC", "CEA", "M/M", "C/T", "REC"]);
+
+/** Palabras cortas que van en minúscula (salvo al principio). */
+const MINUSCULAS = new Set([
+  "DE", "DEL", "PARA", "CON", "EN", "Y", "A", "X", "SIN", "POR",
+  // unidades sueltas: "X 1 KG", "1.5CM X 25GR"
+  "U", "U.", "UN", "UN.", "H.", "KG", "KG.", "GR", "GR.", "CM", "CM.", "MM", "MT", "MTS", "ML", "CC",
+]);
+
+/** Tildes que faltan en Visual App. */
+const TILDES: Record<string, string> = {
+  CARTON: "Cartón", TERMICO: "Térmico", TERMICA: "Térmica", PLASTICO: "Plástico", PLASTICA: "Plástica",
+  "PLAST.": "Plást.", BOLIGRAFO: "Bolígrafo", RIÑON: "Riñón", CAÑON: "Cañón", RAPIDO: "Rápido",
+  CORAZON: "Corazón", BUDIN: "Budín", PIROTIN: "Pirotín", BANDERIN: "Banderín", NIQUEL: "Níquel",
+  ORGANICA: "Orgánica", CAFE: "Café", PANADERIA: "Panadería", FANTASIA: "Fantasía", LAMINA: "Lámina",
+  UTIL: "Útil", TRIPODES: "Trípodes", BAMBU: "Bambú", "HIG.": "Hig.", PAÑO: "Paño", MOÑO: "Moño",
+  COMUN: "Común",
+};
+
+/** Unidades pegadas a un número: "12MM" → "12mm", "100U" → "100u". */
+const UNIDADES = /^(\d+(?:[.,/]\d+)?)(MM|CM|MTS?|M|CC|ML|GR?|KG|U|UN|LTS?|L)(\.?)$/;
+
+function capitalizar(palabra: string): string {
+  const p = palabra.toLowerCase();
+  return p.charAt(0).toUpperCase() + p.slice(1);
+}
+
+function formatearPalabra(w: string, primera: boolean): string {
+  if (!w) return w;
+  // Palabra pegada a un paréntesis: "COMUN(32X32X5)" → "Común (32×32×5)"
+  const pegada = w.match(/^([A-ZÑ]{2,})(\(.+\))$/);
+  if (pegada) return `${formatearPalabra(pegada[1], primera)} ${formatearPalabra(pegada[2], false)}`;
+  // Paréntesis: se formatea lo de adentro.
+  const par = w.match(/^(\(?)(.*?)(\)?)$/);
+  if (par && (par[1] || par[3]) && par[2]) return par[1] + formatearPalabra(par[2], false) + par[3];
+
+  if (TILDES[w]) return TILDES[w];
+  if (SIGLAS.has(w)) return w;
+  if (!primera && MINUSCULAS.has(w)) return w.toLowerCase();
+  if (/^([A-Z]\.)+$/.test(w)) return w; // A.D.
+  if (w === "Nº" || w === "N°") return "N°";
+  if (/^N[º°]/.test(w)) return w.replace("º", "°");
+
+  // "C/MANIJA", "P/CAFE" → "c/manija", "p/café"
+  const barra = w.match(/^([A-Z])\/(.+)$/);
+  if (barra) return `${barra[1].toLowerCase()}/${(TILDES[barra[2]] ?? barra[2]).toLowerCase()}`;
+  // "ORO/PLATA" → "Oro/Plata"
+  if (w.includes("/") && !/\d/.test(w)) return w.split("/").map((x) => formatearPalabra(x, true)).join("/");
+
+  if (/\d/.test(w)) {
+    // "80U/PAQ." → "80u/paq.", "1/2KG" → "1/2kg"
+    if (/^\d+U\/PAQ\.?$/.test(w)) return w.toLowerCase();
+    // Medidas "160X80X250MM" → "160×80×250mm"
+    const medidas = w.replace(/(\d)X(?=\d)/gi, "$1×");
+    const u = medidas.match(UNIDADES);
+    if (u) return u[1] + u[2].toLowerCase() + u[3];
+    // "4ROLLOSX200M": palabra larga pegada al número → minúscula. Los códigos
+    // cortos ("4D", "12K", "FB3", "G540") quedan como están.
+    if (/^\d+[A-Z]{3,}/.test(medidas)) return medidas.toLowerCase();
+    return medidas.replace(/×(\d+(?:[.,]\d+)?)(MM|CM|MTS?|M)$/i, (_, n, un) => `×${n}${un.toLowerCase()}`);
+  }
+
+  if (w.length === 1) return w; // "L" (talle), "C"
+  return capitalizar(w);
+}
+
+const UNIDAD_SUELTA = /^(u|un|kg|g|gr)\.?$/;
+
+export function nombreVisible(nombre: string): string {
+  const palabras = nombre.replace(/\(\s*\)/g, "").replace(/\s+/g, " ").trim().toUpperCase().split(" ");
+  const t = palabras.map((w, i) => formatearPalabra(w, i === 0));
+  // "20 x 30" entre números son medidas → "20 × 30". No "9 x 25u" ni "16×16 x 1 kg": eso es cantidad o peso.
+  for (let i = 1; i < t.length - 1; i++) {
+    // El número de antes tiene que ser una medida ("20", "2mt"), no un número de modelo ("N° 619").
+    if (t[i] !== "x" || !/\d(mm|cm|m|mt|mts)?$/.test(t[i - 1]) || t[i - 2] === "N°") continue;
+    if (!/^\d+(?:[.,]\d+)?(mm|cm|m|mt|mts)?\.?$/.test(t[i + 1])) continue;
+    if (UNIDAD_SUELTA.test(t[i + 2] ?? "")) continue;
+    t[i] = "×";
+  }
+  return t.join(" ");
 }
 
 export function buscarPorSlug(catalogo: Catalogo, slug: string): Producto | undefined {

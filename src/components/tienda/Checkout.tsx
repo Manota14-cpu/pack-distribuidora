@@ -16,7 +16,7 @@ import {
   Trash2,
   Truck,
 } from "lucide-react";
-import { CATALOGO_URL, importe, normalizarCatalogo, plata, type Catalogo, type CatalogoVA } from "@/lib/catalogo";
+import { CATALOGO_URL, CATEGORIAS, importe, normalizarCatalogo, plata, type Catalogo, type CatalogoVA } from "@/lib/catalogo";
 import { useCarrito, type CambioDeCarrito } from "@/lib/carrito";
 import { enviarPedido, mensajeVueltaDePago, POLITICA_PRIVACIDAD_URL, type RespuestaPedido } from "@/lib/pedidos";
 import { STORE_INFO } from "@/lib/content";
@@ -205,11 +205,26 @@ export default function Checkout() {
       </h1>
 
       {renglones.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-[var(--gray)] p-12 text-center">
-          <p className="font-semibold">Tu carrito está vacío.</p>
+        <div className="mt-8 flex flex-col items-center rounded-3xl bg-[var(--gray-light)] px-6 py-14 text-center">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[var(--green-primary)]">
+            <ShoppingCart size={28} />
+          </span>
+          <p className="mt-4 font-display text-xl font-bold">Tu carrito está vacío.</p>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">Elegí una categoría para empezar:</p>
+          <div className="mt-5 flex max-w-2xl flex-wrap justify-center gap-2">
+            {CATEGORIAS.slice(0, 6).map((c) => (
+              <Link
+                key={c.slug}
+                href={`/productos?categoria=${c.slug}`}
+                className="rounded-full border border-[var(--gray)] bg-white px-4 py-2 text-sm font-medium transition-colors hover:border-[var(--green-primary)] hover:text-[var(--green-primary)]"
+              >
+                {c.nombre}
+              </Link>
+            ))}
+          </div>
           <Link
             href="/productos"
-            className="mt-4 inline-flex rounded-full bg-[var(--green-primary)] px-6 py-3 text-sm font-semibold text-white"
+            className="mt-6 inline-flex rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-bold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)]"
           >
             Ver productos
           </Link>

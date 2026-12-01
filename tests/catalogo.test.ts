@@ -9,6 +9,7 @@ import {
   categoriaPara,
   datosDelNombre,
   importe,
+  nombreVisible,
   maximo,
   normalizarCatalogo,
   paso,
@@ -71,7 +72,8 @@ describe("normalizarCatalogo", () => {
     const [a, b] = c.productos;
     expect(a.slug).toBe("adhesivo-la-gotita-2ml-e0bc6bab");
     expect(a.imagenes).toEqual(["https://x/a.jpg", "https://x/c.jpg"]);
-    expect(b.nombre).toBe("CAÑON PARTY TIME");
+    expect(b.nombre).toBe("Cañón Party Time");
+    expect(b.nombreOriginal).toBe("CAÑON PARTY TIME");
     expect(b.slug).toBe("canon-party-time-946554e3");
     expect(b.disponible).toBe(false);
     expect(b.stock).toBeNull();
@@ -79,7 +81,7 @@ describe("normalizarCatalogo", () => {
 
   it("encuentra el producto por la dirección, aunque el nombre haya cambiado", () => {
     const c = normalizarCatalogo({ productos: [va("e0bc6bab6b944b268a242bb5cb5a44e4", "NOMBRE NUEVO")] });
-    expect(buscarPorSlug(c, "nombre-viejo-e0bc6bab")?.nombre).toBe("NOMBRE NUEVO");
+    expect(buscarPorSlug(c, "nombre-viejo-e0bc6bab")?.nombreOriginal).toBe("NOMBRE NUEVO");
     expect(buscarPorSlug(c, "otro-ffffffff")).toBeUndefined();
   });
 });
@@ -186,5 +188,34 @@ describe("datosDelNombre: casos raros del catálogo", () => {
     expect(datos("CORTINA METALIZADA OVNI 2MT X 1MT ORO")).toMatchObject({ Medidas: "2 × 1 m", Color: "dorado" });
     expect(datos("BOBINA ARR. A.D. INPLA 15 X 20 300G.")).toMatchObject({ Medidas: "15 × 20", Peso: "300 g" });
     expect(datos("BOBINA ARR. A.D. INPLA DUO 20 X 30")).toEqual({ Medidas: "20 × 30" });
+  });
+});
+
+describe("nombreVisible", () => {
+  it.each([
+    ["BOLSA FB3 AZUL 12x7x24 X 50u", "Bolsa FB3 Azul 12×7×24 x 50u"],
+    ["BOBINA ARR. A.D. INPLA DUO 25 X 35", "Bobina Arr. A.D. Inpla Duo 25 × 35"],
+    ["BOLSA BP2 C/MANIJA BLANCA 160X80X250MM", "Bolsa BP2 c/manija Blanca 160×80×250mm"],
+    ["VASO TERMICO ISOPOR 8D 240CC X 100U", "Vaso Térmico Isopor 8D 240cc x 100u"],
+    ["BANDEJA ALUMINIO VASSOI F200 x 100 u.", "Bandeja Aluminio Vassoi F200 x 100 u."],
+    ["BANDEJA CARTON DORADO 18 X 24CM (1/2KG)", "Bandeja Cartón Dorado 18 × 24cm (1/2kg)"],
+    ["CAMISETA 30 X 40 DUO 80U/PAQ.", "Camiseta 30 × 40 Duo 80u/paq."],
+    ["OBLEA EXPANDIDO BANDEX L N° 619 X 100", "Oblea Expandido Bandex L N° 619 x 100"],
+    ["CORTINA METALIZADA OVNI 2MT X 1MT NEGRA", "Cortina Metalizada Ovni 2mt × 1mt Negra"],
+    ["GLOBO BOMBUCHA PERLADO 9 X 25U PLATA", "Globo Bombucha Perlado 9 x 25u Plata"],
+    ["FOLEX ROLLO INPLA 20X25 X 1 KG", "Folex Rollo Inpla 20×25 x 1 kg"],
+    ["ADHESIVO LA GOTITA 2ML", "Adhesivo La Gotita 2ml"],
+    ["CONO DE CARTON P/PAPAS X 100U.", "Cono de Cartón p/papas x 100u."],
+    ["RESALTADOR UTIL UNO PASTEL FINO ()", "Resaltador Útil Uno Pastel Fino"],
+    ["CAJA MICROC. M/M PIZZA COMUN(32X32X5) X 100U", "Caja Microc. M/M Pizza Común (32×32×5) x 100u"],
+  ])("%s", (original, esperado) => {
+    expect(nombreVisible(original)).toBe(esperado);
+  });
+
+  it("la búsqueda sigue encontrando por el nombre de Visual App", () => {
+    const c = normalizarCatalogo({ productos: [va("e0bc6bab6b944b268a242bb5cb5a44e4", "BOBINA INPLA 20 X 30")] });
+    expect(c.productos[0].nombre).toBe("Bobina Inpla 20 × 30");
+    expect(c.productos[0].nombreOriginal).toBe("BOBINA INPLA 20 X 30");
+    expect(c.productos[0].slug).toBe("bobina-inpla-20-x-30-e0bc6bab");
   });
 });

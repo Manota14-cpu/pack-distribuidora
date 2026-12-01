@@ -49,11 +49,11 @@ export const SHOPPING_STEPS: ShoppingStep[] = [
   },
   {
     title: "Completá tus datos",
-    text: "Cargá nombre, dirección y datos de contacto en el checkout.",
+    text: "Nombre, teléfono y si lo retirás en el local o te lo enviamos.",
   },
   {
-    title: "Enviá el pedido por WhatsApp",
-    text: "Se abre WhatsApp con el resumen. Confirmás el mensaje y listo.",
+    title: "Confirmá el pedido",
+    text: "Te damos el número de pedido y te escribimos por WhatsApp para confirmarlo.",
   },
   {
     title: "Recibí tu compra",

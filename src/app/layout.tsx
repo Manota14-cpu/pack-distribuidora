@@ -11,6 +11,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Analytics from "@/components/Analytics";
+import WhatsAppFlotante from "@/components/WhatsAppFlotante";
 import { CarritoProvider } from "@/lib/carrito";
 
 export const metadata: Metadata = {
@@ -81,6 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
           <main id="main-content" className="flex-1">{children}</main>
           <Footer />
+          <WhatsAppFlotante />
         </CarritoProvider>
         <Analytics />
       </body>
