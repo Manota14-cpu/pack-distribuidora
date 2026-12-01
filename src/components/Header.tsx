@@ -10,6 +10,8 @@ import TopBar from "./TopBar";
 import Logo from "./Logo";
 import BuscadorHeader from "./BuscadorHeader";
 import CarritoDrawer from "./tienda/CarritoDrawer";
+import Guirnalda from "./navidad/Guirnalda";
+import { useNavidad } from "./navidad/useNavidad";
 
 const NAV_LINKS = [
   { href: "/", label: "Inicio" },
@@ -22,6 +24,7 @@ const NAV_LINKS = [
 
 export default function Header() {
   const { cantidadProductos, abrir } = useCarrito();
+  const navidad = useNavidad();
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuTrapRef = useFocusTrap(mobileOpen);
 
@@ -103,6 +106,7 @@ export default function Header() {
             ))}
           </div>
         </nav>
+        {navidad && <Guirnalda />}
       </header>
 
       {mobileOpen && (

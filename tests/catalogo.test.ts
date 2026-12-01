@@ -219,3 +219,15 @@ describe("nombreVisible", () => {
     expect(c.productos[0].slug).toBe("bobina-inpla-20-x-30-e0bc6bab");
   });
 });
+
+describe("esNavidad", () => {
+  it("del 1 de diciembre al 6 de enero, hora de Argentina", async () => {
+    const { esNavidad } = await import("@/lib/temporada");
+    expect(esNavidad(new Date("2026-11-30T12:00:00-03:00"))).toBe(false);
+    expect(esNavidad(new Date("2026-12-01T00:30:00-03:00"))).toBe(true);
+    expect(esNavidad(new Date("2026-12-24T22:00:00-03:00"))).toBe(true);
+    expect(esNavidad(new Date("2027-01-06T23:30:00-03:00"))).toBe(true);
+    expect(esNavidad(new Date("2027-01-07T00:30:00-03:00"))).toBe(false);
+    expect(esNavidad(new Date("2027-07-09T12:00:00-03:00"))).toBe(false);
+  });
+});

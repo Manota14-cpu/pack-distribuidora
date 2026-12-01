@@ -1,4 +1,6 @@
 import Hero from "@/components/Hero";
+import EspecialFiestas from "@/components/navidad/EspecialFiestas";
+import { esNavidad } from "@/lib/temporada";
 import Beneficios from "@/components/Beneficios";
 import HerramientasTeaser from "@/components/HerramientasTeaser";
 import Wholesale from "@/components/Wholesale";
@@ -41,14 +43,17 @@ export const revalidate = 60;
 export default async function Home() {
   const catalogo = await getCatalogoSeguro();
   const enBanner = catalogo ? productosParaHero(catalogo) : [];
+  // La página se rehace cada minuto (revalidate), así que la temporada se prende y apaga sola.
+  const navidad = esNavidad();
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
-      <Hero productos={enBanner} cantidad={catalogo?.productos.length ?? 0} />
+      <Hero productos={enBanner} cantidad={catalogo?.productos.length ?? 0} navidad={navidad} />
       <Beneficios />
+      {navidad && <EspecialFiestas />}
       {catalogo && <CategoriasHome catalogo={catalogo} />}
       {catalogo && <DestacadosHome catalogo={catalogo} excluir={enBanner.map((p) => p.id)} />}
       <HerramientasTeaser />

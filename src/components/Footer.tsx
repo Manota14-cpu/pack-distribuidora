@@ -4,10 +4,12 @@ import { InstagramIcon, WhatsAppIcon } from "./iconos/Marcas";
 import { HELP_LINKS, MAPS_URL, STORE_INFO } from "@/lib/content";
 import { CATEGORIAS } from "@/lib/catalogo";
 import Logo from "./Logo";
+import FranjaNavidad from "./navidad/FranjaNavidad";
 
 export default function Footer() {
   return (
     <footer id="contacto" className="bg-[var(--green-primary)]">
+      <FranjaNavidad />
       <div className="mx-auto max-w-7xl px-6 py-12 md:py-14 grid grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-10">
         <div className="col-span-2 lg:col-span-1">
           <Logo compact />

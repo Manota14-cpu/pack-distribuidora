@@ -4,6 +4,9 @@ import { plata, precioPor, type Producto } from "@/lib/catalogo";
 import { STORE_INFO } from "@/lib/content";
 import { InstagramIcon, WhatsAppIcon } from "./iconos/Marcas";
 import ProductoImagen from "./tienda/ProductoImagen";
+import Nieve from "./navidad/Nieve";
+import Adornos from "./navidad/Adornos";
+import Mono from "./navidad/Mono";
 
 const ATAJOS = [
   { href: "/productos?categoria=bolsas", label: "Bolsas" },
@@ -24,12 +27,24 @@ const POSICIONES = [
   "right-[max(7%,4rem)] bottom-[12%] -rotate-3",
 ];
 
-function FichaProducto({ p, className = "", priority = false }: { p: Producto; className?: string; priority?: boolean }) {
+function FichaProducto({
+  p,
+  className = "",
+  priority = false,
+  regalo = false,
+}: {
+  p: Producto;
+  className?: string;
+  priority?: boolean;
+  /** En Navidad, un moño rojo en la esquina. */
+  regalo?: boolean;
+}) {
   return (
     <Link
       href={`/productos/${p.slug}`}
       className={`group block rounded-2xl bg-white p-2 shadow-[0_18px_40px_-18px_rgba(6,59,24,0.45)] ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1 hover:rotate-0 hover:shadow-[0_24px_50px_-18px_rgba(6,59,24,0.55)] ${className}`}
     >
+      {regalo && <Mono className="absolute -right-3 -top-4 z-10 h-9 w-11 rotate-12" />}
       <ProductoImagen
         src={p.imagenes[0]}
         nombre={p.nombre}
@@ -57,7 +72,16 @@ function FichaProducto({ p, className = "", priority = false }: { p: Producto; c
  * flotan a los costados productos reales de la tienda (foto, stock y precio de
  * hoy); en el celular van en una fila debajo.
  */
-export default function Hero({ productos, cantidad }: { productos: Producto[]; cantidad: number }) {
+export default function Hero({
+  productos,
+  cantidad,
+  navidad = false,
+}: {
+  productos: Producto[];
+  cantidad: number;
+  /** Temporada navideña (lib/temporada.ts): rojo, nieve, bolas y moños. */
+  navidad?: boolean;
+}) {
   const fichas = productos.slice(0, 4);
   // "Más de 320": redondeado para abajo, así siempre es cierto aunque se dé de baja alguno.
   const mas = cantidad >= 20 ? Math.floor(cantidad / 10) * 10 : 0;
@@ -73,6 +97,8 @@ export default function Hero({ productos, cantidad }: { productos: Producto[]; c
           backgroundSize: "clamp(80px, 10vw, 140px) 100%",
         }}
       />
+      {navidad && <Nieve />}
+      {navidad && <Adornos />}
       {/* Puntitos sueltos */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         {["left-[18%] top-[22%]", "left-[42%] top-[12%]", "right-[24%] top-[30%]", "left-[30%] bottom-[18%]", "right-[16%] bottom-[26%]", "left-[62%] bottom-[10%]"].map(
@@ -104,14 +130,22 @@ export default function Hero({ productos, cantidad }: { productos: Producto[]; c
               key={p.id}
               p={p}
               priority={i < 2}
+              // Solo las de arriba: el moño de las de abajo tapaba el precio de la de encima.
+              regalo={navidad && i % 2 === 0}
               className={`absolute z-20 hidden w-40 xl:block 2xl:w-44 ${POSICIONES[i]}`}
             />
           ))}
 
         <div className="relative z-10 max-w-3xl text-center animate-fade-up">
-          <span className="relative z-10 inline-flex items-center gap-1.5 rounded-full bg-[var(--green-primary)] px-3.5 py-1.5 text-xs font-semibold text-white">
-            Minorista y mayorista · Rafaela, Santa Fe
-          </span>
+          {navidad ? (
+            <span className="relative z-10 inline-flex items-center gap-1.5 rounded-full bg-[var(--navidad)] px-3.5 py-1.5 text-xs font-semibold text-white shadow-[0_8px_20px_-10px_rgba(200,16,46,0.8)]">
+              ¡Felices fiestas! · Minorista y mayorista
+            </span>
+          ) : (
+            <span className="relative z-10 inline-flex items-center gap-1.5 rounded-full bg-[var(--green-primary)] px-3.5 py-1.5 text-xs font-semibold text-white">
+              Minorista y mayorista · Rafaela, Santa Fe
+            </span>
+          )}
           {/* El sol y la palabra gigante van atados al título (como en la referencia),
               no a toda la sección: así no quedan detrás del texto chico ni de los botones. */}
           <div className="relative mt-5">
@@ -127,8 +161,8 @@ export default function Hero({ productos, cantidad }: { productos: Producto[]; c
                   y1="-40"
                   x2="0"
                   y2="-96"
-                  stroke="var(--accent)"
-                  strokeWidth="0.45"
+                  stroke={navidad ? "var(--navidad)" : "var(--accent)"}
+                  strokeWidth={navidad ? "0.35" : "0.45"}
                   strokeLinecap="round"
                   transform={`rotate(${a})`}
                 />
@@ -136,7 +170,9 @@ export default function Hero({ productos, cantidad }: { productos: Producto[]; c
             </svg>
             <p
               aria-hidden
-              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap font-display font-bold leading-none tracking-[-0.06em] text-[var(--accent)] text-[34vw] md:text-[22vw] xl:text-[17.5rem]"
+              className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap font-display font-bold leading-none tracking-[-0.06em] text-[34vw] md:text-[22vw] xl:text-[17.5rem] ${
+                navidad ? "text-[color-mix(in_srgb,var(--navidad)_82%,white)]" : "text-[var(--accent)]"
+              }`}
             >
               descartables
             </p>
@@ -198,9 +234,9 @@ export default function Hero({ productos, cantidad }: { productos: Producto[]; c
 
         {/* Celular y tablet: los mismos productos en una fila que se desliza. */}
         {fichas.length === 4 && (
-          <div className="relative z-10 -mx-5 mt-8 flex w-[calc(100%+2.5rem)] snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] xl:hidden">
+          <div className="relative z-10 -mx-5 mt-4 flex w-[calc(100%+2.5rem)] snap-x gap-3 overflow-x-auto px-5 pb-2 pt-5 [scrollbar-width:none] xl:hidden">
             {fichas.map((p) => (
-              <FichaProducto key={p.id} p={p} className="w-[42%] shrink-0 snap-start sm:w-[30%] md:w-[23%]" />
+              <FichaProducto key={p.id} p={p} regalo={navidad} className="relative w-[42%] shrink-0 snap-start sm:w-[30%] md:w-[23%]" />
             ))}
           </div>
         )}

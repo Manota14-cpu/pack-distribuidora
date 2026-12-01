@@ -17,6 +17,11 @@
   --accent-ink: #3a2a00;
   --accent-soft: #fff6dc;
 
+  /* Rojo navideño: solo para los detalles de la temporada (ver lib/temporada.ts). */
+  --navidad: #c8102e;
+  --navidad-hover: #a50d25;
+  --navidad-soft: #fdecee;
+
   /* Verde muy claro para fondos (ilustraciones de productos sin foto, chips). */
   --green-soft: #eaf2ec;
 
@@ -36,6 +41,7 @@
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-green-soft: var(--green-soft);
+  --color-navidad: var(--navidad);
   --font-display: var(--font-display);
   --font-body: var(--font-body);
 }
@@ -104,6 +110,39 @@ header :focus-visible {
 }
 .animate-fade-up {
   animation: fade-up 0.6s ease both;
+}
+
+/* ---- Navidad (se usan solo durante la temporada) ---- */
+
+/* Copos que caen y se mecen un poco. --x-fin mueve cada copo de costado. */
+@keyframes nieve-caer {
+  from { transform: translate3d(0, -10vh, 0); }
+  to { transform: translate3d(var(--x-fin, 20px), 110vh, 0); }
+}
+.copo {
+  position: absolute;
+  top: -10%;
+  animation: nieve-caer linear infinite;
+  will-change: transform;
+}
+
+/* Luces de la guirnalda: titilan a destiempo. */
+@keyframes titilar {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 4px currentColor); }
+  50% { opacity: 0.35; filter: none; }
+}
+.luz { animation: titilar 2.4s ease-in-out infinite; }
+
+/* Bolas colgando: se balancean desde el gancho. */
+@keyframes balanceo {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+.balanceo { transform-origin: top center; animation: balanceo 4s ease-in-out infinite; }
+
+/* Franja de bastón de caramelo (rojo y blanco). */
+.franja-navidad {
+  background-image: repeating-linear-gradient(135deg, var(--navidad) 0 12px, white 12px 24px);
 }
 
 @media (prefers-reduced-motion: reduce) {
