@@ -20,6 +20,10 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // El panel sube fotos de productos de hasta 1 MB (ya achicadas en el navegador).
+  experimental: {
+    serverActions: { bodySizeLimit: "1.2mb" },
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
