@@ -5,7 +5,7 @@ import Wholesale from "@/components/Wholesale";
 import Newsletter from "@/components/Newsletter";
 import { STORE_INFO } from "@/lib/content";
 import { getCatalogoSeguro } from "@/lib/catalogo-server";
-import { CategoriasHome, DestacadosHome } from "@/components/tienda/SeccionesHome";
+import { CategoriasHome, DestacadosHome, productosParaHero } from "@/components/tienda/SeccionesHome";
 
 const JSON_LD = {
   "@context": "https://schema.org",
@@ -40,16 +40,17 @@ export const revalidate = 60;
 
 export default async function Home() {
   const catalogo = await getCatalogoSeguro();
+  const enBanner = catalogo ? productosParaHero(catalogo) : [];
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
-      <Hero />
+      <Hero productos={enBanner} cantidad={catalogo?.productos.length ?? 0} />
       <Beneficios />
       {catalogo && <CategoriasHome catalogo={catalogo} />}
-      {catalogo && <DestacadosHome catalogo={catalogo} />}
+      {catalogo && <DestacadosHome catalogo={catalogo} excluir={enBanner.map((p) => p.id)} />}
       <HerramientasTeaser />
       <Wholesale />
       <Newsletter />

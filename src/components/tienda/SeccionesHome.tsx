@@ -41,15 +41,41 @@ export function CategoriasHome({ catalogo }: { catalogo: Catalogo }) {
 }
 
 /** Destacados: los que tienen foto y stock (son los que mejor se ven). */
-export function destacados(catalogo: Catalogo, cuantos = 8): Producto[] {
+/**
+ * Productos para el banner del inicio: con foto y stock, de categorías
+ * distintas (uno por categoría, en orden, hasta completar). Estable entre
+ * visitas: no cambia en cada recarga.
+ */
+export function productosParaHero(catalogo: Catalogo, cuantos = 4): Producto[] {
+  const conFoto = catalogo.productos
+    .filter((p) => p.disponible && p.stock !== 0 && p.imagenes.length > 0)
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  const elegidos: Producto[] = [];
+  const usadas = new Set<string>();
+  for (const p of conFoto) {
+    if (elegidos.length >= cuantos) break;
+    if (!usadas.has(p.categoria)) {
+      elegidos.push(p);
+      usadas.add(p.categoria);
+    }
+  }
+  for (const p of conFoto) {
+    if (elegidos.length >= cuantos) break;
+    if (!elegidos.includes(p)) elegidos.push(p);
+  }
+  return elegidos;
+}
+
+export function destacados(catalogo: Catalogo, cuantos = 8, excluir: string[] = []): Producto[] {
   return catalogo.productos
-    .filter((p) => p.disponible && p.stock !== 0)
+    .filter((p) => p.disponible && p.stock !== 0 && !excluir.includes(p.id))
     .sort((a, b) => b.imagenes.length - a.imagenes.length || a.nombre.localeCompare(b.nombre, "es"))
     .slice(0, cuantos);
 }
 
-export function DestacadosHome({ catalogo }: { catalogo: Catalogo }) {
-  const lista = destacados(catalogo);
+export function DestacadosHome({ catalogo, excluir = [] }: { catalogo: Catalogo; excluir?: string[] }) {
+  // Sin los que ya están en el banner, para no mostrar lo mismo dos veces.
+  const lista = destacados(catalogo, 8, excluir);
   if (!lista.length) return null;
   return (
     <section className="bg-[var(--gray-light)]">
